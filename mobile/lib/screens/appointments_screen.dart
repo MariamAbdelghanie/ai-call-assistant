@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/common.dart';
 import '../widgets/page_scaffold.dart';
+import '../widgets/week_grid.dart';
 import '../widgets/soft_icon.dart';
 import 'call_detail_screen.dart';
 
@@ -159,6 +160,32 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             _weekStart = _weekStart.add(const Duration(days: 7));
             _selected = null;
           }),
+        ),
+        const SizedBox(height: 18),
+
+        // Hafta izgarasi: randevunun gunun neresine dustugunu ve hangi
+        // saatlerin bos oldugunu gosteriyor; liste tek basina bunu
+        // soylemiyordu.
+        WeekGrid(
+          weekStart: _weekStart,
+          dayLabels: strings.weekdayInitials(),
+          events: [
+            for (final call in weekItems)
+              if (AppointmentsScreen.parse(call.appointmentInfo).when
+                  case final startsAt?)
+                GridEvent(
+                  start: startsAt,
+                  title: call.callerName,
+                  canceled:
+                      AppointmentsScreen.isCanceled(call.appointmentInfo) ||
+                          AppointmentsScreen.canceledLater(items, call),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CallDetailScreen(callId: call.callId),
+                    ),
+                  ),
+                ),
+          ],
         ),
         const SizedBox(height: 22),
         if (shown.isEmpty)
