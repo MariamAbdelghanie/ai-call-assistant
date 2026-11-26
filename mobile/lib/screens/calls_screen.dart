@@ -8,6 +8,8 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/common.dart';
 import '../widgets/home_parts.dart';
+import '../widgets/insights.dart';
+import '../widgets/kpi_ring.dart';
 import '../widgets/page_scaffold.dart';
 import '../widgets/soft_icon.dart';
 import 'call_detail_screen.dart';
@@ -120,36 +122,51 @@ class _CallsScreenState extends State<CallsScreen> {
           onChanged: (value) => _toggleAssistant(state, value),
         ),
         const SizedBox(height: 18),
-        StatStrip(
+        // Halka gostergeler: rakamin yaninda orani da gosteriyor.
+        KpiRingRow(
           items: [
-            (
+            KpiRing(
               value: state.calls.length,
+              total: state.calls.length,
               label: strings.t('statTotal'),
-              color: tokens.isDark ? AppPalette.darkText : AppPalette.ink,
-              onTap: null
+              color: AppPalette.orange,
             ),
-            (
+            KpiRing(
               value: state.urgentCount,
+              total: state.calls.length,
               label: strings.t('statUrgent'),
               color: tokens.urgent,
-              onTap: widget.onOpenUrgent
+              onTap: widget.onOpenUrgent,
             ),
-            (
+            KpiRing(
               value: state.appointments.length,
-              label: strings.t('statAppointment'),
+              total: state.calls.length,
+              label: strings.t('tabAppointments'),
               color: AppPalette.scheduled,
-              onTap: widget.onOpenAppointments
+              onTap: widget.onOpenAppointments,
             ),
-            (
+            KpiRing(
               value: state.awaitingCount,
+              total: state.calls.length,
               label: strings.t('filterCallback'),
               color: tokens.pending,
-              onTap: null
             ),
           ],
         ),
         const SizedBox(height: 18),
-        WeekBars(calls: state.calls),
+        WeeklyActivityCard(calls: state.calls),
+        const SizedBox(height: 12),
+        // Dil dagilimi (lacivert kart) ve en yogun saat kadrani.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: LanguageMixCard(calls: state.calls)),
+              const SizedBox(width: 12),
+              Expanded(child: PeakHourCard(calls: state.calls)),
+            ],
+          ),
+        ),
         const SizedBox(height: 22),
         SectionLabel(
           searching ? strings.t('callsTitle') : strings.t('recentCalls'),
