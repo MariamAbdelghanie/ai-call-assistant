@@ -385,7 +385,6 @@ class _AppointmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
     final tokens = context.tokens;
     final parsed = AppointmentsScreen.parse(call.appointmentInfo);
     final when = parsed.when;
