@@ -247,8 +247,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ),
                                             validator: (value) {
                                               final v = value ?? '';
-                                              if (v.isEmpty)
+                                              if (v.isEmpty) {
                                                 return t.t('fieldPassword');
+                                              }
                                               if (_register &&
                                                   !PasswordPolicy.isValid(v)) {
                                                 return t.t('authWeakPassword');
