@@ -86,8 +86,7 @@ class WeekGrid extends StatelessWidget {
             height: gridHeight,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final columnWidth =
-                    (constraints.maxWidth - _timeColumn) / 7;
+                final columnWidth = (constraints.maxWidth - _timeColumn) / 7;
 
                 return Stack(
                   children: [
@@ -202,8 +201,7 @@ class WeekGrid extends StatelessWidget {
               style: context.text.labelSmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w700,
-                decoration:
-                    event.canceled ? TextDecoration.lineThrough : null,
+                decoration: event.canceled ? TextDecoration.lineThrough : null,
                 height: 1.15,
               ),
             ),
