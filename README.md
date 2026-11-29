@@ -13,15 +13,15 @@ yazılmış **mobil panel**.
 
 | Giriş | Ana sayfa | Çağrı listesi |
 |---|---|---|
-| <img src="docs/screenshots/01-giris.png" width="240"> | <img src="docs/screenshots/02-ana-sayfa.png" width="240"> | <img src="docs/screenshots/03-cagri-listesi.png" width="240"> |
+| <img src="docs/screenshots/01-giris.png" width="240"> | <img src="docs/screenshots/02-ana-sayfa.jpeg" width="240"> | <img src="docs/screenshots/03-cagri-listesi.jpeg" width="240"> |
 
 | Acil çağrılar | Arama | Randevular |
 |---|---|---|
-| <img src="docs/screenshots/04-acil-cagrilar.png" width="240"> | <img src="docs/screenshots/05-arama.png" width="240"> | <img src="docs/screenshots/06-randevular.png" width="240"> |
+| <img src="docs/screenshots/04-acil-cagrilar.jpeg" width="240"> | <img src="docs/screenshots/05-arama.jpeg" width="240"> | <img src="docs/screenshots/06-randevular.jpeg" width="240"> |
 
-| Ayarlar |
-|---|
-| <img src="docs/screenshots/07-ayarlar.png" width="240"> |
+| Randevular (2) | Ayarlar |
+|---|---|
+| <img src="docs/screenshots/06-randevular2.jpeg" width="240"> | <img src="docs/screenshots/07-ayarlar.jpeg" width="240"> |
 
 ### Koyu tema
 
@@ -29,7 +29,7 @@ Tema sistem ayarını izler; Ayarlar > Görünüm bölümünden elle de seçileb
 
 | Ana sayfa | Çağrı listesi | Arama |
 |---|---|---|
-| <img src="docs/screenshots/dark-03-ana-sayfa.png" width="240"> | <img src="docs/screenshots/dark-02-cagri-listesi.png" width="240"> | <img src="docs/screenshots/dark-01-arama.png" width="240"> |
+| <img src="docs/screenshots/dark-03-ana-sayfa.jpeg" width="240"> | <img src="docs/screenshots/dark-02-cagri-listesi.jpeg" width="240"> | <img src="docs/screenshots/dark-01-arama.jpeg" width="240"> |
 
 ---
 
