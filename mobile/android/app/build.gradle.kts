@@ -67,7 +67,6 @@ android {
                 // derlemede key.properties mutlaka bulunmalidir.
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
         }
     }
 }
