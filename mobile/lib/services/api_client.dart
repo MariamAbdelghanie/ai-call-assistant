@@ -32,7 +32,7 @@ class ApiClient {
   Uri _uri(String baseUrl, String path) {
     final normalized = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
     final withScheme =
-        normalized.startsWith('http') ? normalized : 'http://$normalized';
+        normalized.startsWith('http') ? normalized : 'https://$normalized';
     return Uri.parse('$withScheme$path');
   }
 

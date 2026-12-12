@@ -21,6 +21,50 @@ load_dotenv()
 
 CALL_LOGS_FILE = Path(__file__).parent / "call_logs.json"
 
+# KVKK: cagri kayitlari sinirsiz saklanmaz. Suresi dolan kayitlar her
+# yazma isleminde temizlenir. 0 veya negatif deger temizligi kapatir.
+try:
+    CALL_LOG_RETENTION_DAYS = int(os.getenv("CALL_LOG_RETENTION_DAYS", "90"))
+except ValueError:
+    CALL_LOG_RETENTION_DAYS = 90
+
+
+def _is_expired(record: dict, now: datetime.datetime) -> bool:
+    """Kaydin saklama suresi dolmus mu?"""
+    stamp = record.get("timestamp")
+    if not stamp:
+        return False
+    try:
+        written = datetime.datetime.fromisoformat(stamp)
+    except (TypeError, ValueError):
+        return False
+    return (now - written).days >= CALL_LOG_RETENTION_DAYS
+
+
+def prune_expired_logs(logs: list, firestore_db=None) -> list:
+    """Saklama suresi dolan kayitlari listeden ve Firestore'dan siler.
+
+    Geriye kalan kayitlarin listesini dondurur. Firestore erisiminde bir
+    sorun olursa yerel temizlik yine de uygulanir.
+    """
+    if CALL_LOG_RETENTION_DAYS <= 0:
+        return logs
+    now = datetime.datetime.now()
+    kept, expired = [], []
+    for item in logs:
+        (expired if _is_expired(item, now) else kept).append(item)
+    if not expired:
+        return logs
+    for item in expired:
+        call_id = item.get("call_id")
+        if firestore_db and call_id:
+            try:
+                firestore_db.collection("call_summaries").document(str(call_id)).delete()
+            except Exception:
+                pass
+    print(f"[SAKLAMA] {len(expired)} kayit {CALL_LOG_RETENTION_DAYS} gunu doldurdu, silindi.")
+    return kept
+
 
 def _current_owner_uid() -> str:
     """Asistani sahiplenen hesabin kimligi; yoksa bos dizge.
@@ -469,6 +513,7 @@ class CalendarAndNotesService:
         if not updated:
             logs.append(record)
 
+        logs = prune_expired_logs(logs, self.firestore_db)
         CALL_LOGS_FILE.write_text(json.dumps(logs, ensure_ascii=False, indent=2), encoding="utf-8")
 
         if self.firestore_db:

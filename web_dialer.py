@@ -1,7 +1,9 @@
 import asyncio
 import json
 import os
+import time
 import uuid
+from collections import defaultdict, deque
 from pathlib import Path
 from aiohttp import web
 from dotenv import load_dotenv
@@ -821,6 +823,79 @@ async def auth_middleware(request: web.Request, handler):
     return await handler(request)
 
 
+# --- Istek sinirlama -------------------------------------------------
+# Korunan uclara ayni adresten gelen asiri istek reddedilir. Pencere ve
+# limit .env uzerinden ayarlanir; limit 0 ise sinirlama kapanir.
+try:
+    RATE_LIMIT_MAX = int(os.getenv("RATE_LIMIT_MAX", "60"))
+except ValueError:
+    RATE_LIMIT_MAX = 60
+try:
+    RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+except ValueError:
+    RATE_LIMIT_WINDOW = 60
+
+_rate_hits: dict[str, deque] = defaultdict(deque)
+
+
+def _client_key(request: web.Request) -> str:
+    """Istegi yapanin adresi; ters vekil arkasinda X-Forwarded-For kullanilir."""
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    peer = request.remote or "bilinmeyen"
+    return peer
+
+
+@web.middleware
+async def rate_limit_middleware(request: web.Request, handler):
+    if RATE_LIMIT_MAX <= 0 or request.method == "OPTIONS":
+        return await handler(request)
+    if not request.path.startswith(PROTECTED_PREFIXES):
+        return await handler(request)
+
+    key = _client_key(request)
+    now = time.monotonic()
+    hits = _rate_hits[key]
+    while hits and now - hits[0] > RATE_LIMIT_WINDOW:
+        hits.popleft()
+    if len(hits) >= RATE_LIMIT_MAX:
+        retry_after = int(RATE_LIMIT_WINDOW - (now - hits[0])) + 1
+        return web.json_response(
+            {"error": "too_many_requests", "retry_after": retry_after},
+            status=429,
+            headers={"Retry-After": str(retry_after)},
+        )
+    hits.append(now)
+    # Bellekte birikmeyi onle: bos kuyruklari at.
+    if len(_rate_hits) > 1024:
+        for stale in [k for k, v in _rate_hits.items() if not v]:
+            _rate_hits.pop(stale, None)
+    return await handler(request)
+
+
+async def health_endpoint(request: web.Request):
+    """Dis izleme servisleri icin basit saglik kontrolu.
+
+    Kimlik istemez; yalnizca servisin ayakta oldugunu ve kayit dosyasina
+    erisebildigini bildirir. Kisisel veri dondurmez.
+    """
+    logs_ok = True
+    try:
+        if CALL_LOGS_FILE.exists():
+            CALL_LOGS_FILE.read_text(encoding="utf-8")
+    except Exception:
+        logs_ok = False
+    return web.json_response(
+        {
+            "status": "ok" if logs_ok else "degraded",
+            "service": "callora-web-dialer",
+            "storage": "ok" if logs_ok else "unreadable",
+        },
+        status=200 if logs_ok else 503,
+    )
+
+
 @web.middleware
 async def cors_middleware(request: web.Request, handler):
     """Tarayicidan (Flutter web) yapilan isteklere izin verir.
@@ -838,8 +913,11 @@ async def cors_middleware(request: web.Request, handler):
     return response
 
 
-app = web.Application(middlewares=[cors_middleware, auth_middleware])
+app = web.Application(
+    middlewares=[cors_middleware, rate_limit_middleware, auth_middleware]
+)
 app.router.add_get("/", index)
+app.router.add_get("/health", health_endpoint)
 app.router.add_get("/ozetler", index)
 app.router.add_get("/token", token_endpoint)
 app.router.add_get("/logs", logs_endpoint)
