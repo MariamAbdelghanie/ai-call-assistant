@@ -1,0 +1,16 @@
+# Yayin (release) imzasi icin anahtar bilgileri.
+# Bu dosyayi "key.properties" adiyla kopyalayip doldurun.
+# key.properties .gitignore icindedir; parolalar depoya GIRMEZ.
+#
+# Anahtar uretmek icin (bir kez, ve .jks dosyasini guvenli bir yerde saklayin):
+#   keytool -genkey -v -keystore callora-release.jks -keyalg RSA \
+#           -keysize 2048 -validity 10000 -alias callora
+#
+# Olusan SHA-1 parmak izini Firebase konsolunda Android uygulamasina ekleyin,
+# yoksa yayin derlemesinde Google ile giris calismaz:
+#   keytool -list -v -keystore callora-release.jks -alias callora
+
+storeFile=callora-release.jks
+storePassword=
+keyAlias=callora
+keyPassword=

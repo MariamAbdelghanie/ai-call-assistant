@@ -74,3 +74,8 @@ mobile/android/app/google-services.json
 an.ps1
 analiz.txt
 owner.json
+
+# Android yayin imzasi: anahtar ve parolalar asla depoya girmez
+mobile/android/key.properties
+*.jks
+*.keystore

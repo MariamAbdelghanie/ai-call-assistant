@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Sifresiz http YALNIZCA gelistirme derlemesinde acik. Yayin
+         derlemesi (release) yalnizca https ile sunucuya baglanir. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>
