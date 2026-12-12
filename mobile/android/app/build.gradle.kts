@@ -19,7 +19,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.ai_call_assistant"
+    namespace = "com.ndmsoftware.callora"
     // permission_handler_android API 37'ye karsi derlenmeyi gerektiriyor.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -30,8 +30,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.ai_call_assistant"
+        // Sirket alan adi ndmsoftware.com -> ters cevrilmis paket adi.
+        // Play Store'a ilk yuklemeden sonra DEGISTIRILEMEZ.
+        applicationId = "com.ndmsoftware.callora"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // firebase_auth en az API 23 gerektirir.
